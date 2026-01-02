@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prefect Doctor Analysis Report</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+        }
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+        }
+        .header p {
+            margin: 4px 0;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 24px;
+        }
+        .severity-critical { border-left: 4px solid #dc3545; }
+        .severity-high { border-left: 4px solid #fd7e14; }
+        .severity-medium { border-left: 4px solid #ffc107; }
+        .severity-low { border-left: 4px solid #28a745; }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: 8px;
+        }
+        .badge-critical { background: #dc3545; color: white; }
+        .badge-high { background: #fd7e14; color: white; }
+        .badge-medium { background: #ffc107; color: #333; }
+        .badge-low { background: #28a745; color: white; }
+        .badge-category { background: #6c757d; color: white; }
+        .section {
+            background: #f8f9fa;
+            padding: 16px;
+            margin: 16px 0;
+            border-radius: 8px;
+        }
+        .section h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #495057;
+        }
+        .section h3 {
+            margin-top: 0;
+            font-size: 16px;
+            color: #333;
+        }
+        .remediation {
+            background: white;
+            border: 1px solid #e9ecef;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+        }
+        .priority-1 { border-left: 4px solid #dc3545; }
+        .priority-2 { border-left: 4px solid #fd7e14; }
+        .priority-3 { border-left: 4px solid #ffc107; }
+        .priority-4 { border-left: 4px solid #17a2b8; }
+        .priority-5 { border-left: 4px solid #6c757d; }
+        .priority-badge {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            text-align: center;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .priority-badge-1 { background: #dc3545; color: white; }
+        .priority-badge-2 { background: #fd7e14; color: white; }
+        .priority-badge-3 { background: #ffc107; color: #333; }
+        .priority-badge-4 { background: #17a2b8; color: white; }
+        .priority-badge-5 { background: #6c757d; color: white; }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 13px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+        .evidence {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            background: #fff3cd;
+            padding: 8px 12px;
+            margin: 4px 0;
+            border-radius: 4px;
+            border-left: 3px solid #ffc107;
+        }
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .meta-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .meta-table td:first-child {
+            font-weight: 600;
+            color: #495057;
+            width: 140px;
+        }
+        .confidence {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .confidence-bar {
+            flex: 1;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+        }
+        .footer {
+            text-align: center;
+            color: #6c757d;
+            font-size: 12px;
+            padding: 16px 24px;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        li {
+            margin: 4px 0;
+        }
+        .complexity {
+            font-size: 11px;
+            color: #6c757d;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Prefect Doctor Analysis Report</h1>
+            <p><strong>Flow:</strong> {{ context.flow_run.flow_name }}</p>
+            <p><strong>Run:</strong> {{ context.flow_run.name }}</p>
+            <p><strong>Time:</strong> {{ context.flow_run.end_time.strftime('%Y-%m-%d %H:%M:%S UTC') if context.flow_run.end_time else 'N/A' }}</p>
+        </div>
+
+        <div class="content">
+            <div class="section severity-{{ result.severity.value }}">
+                <h2>Summary</h2>
+                <p>
+                    <span class="badge badge-{{ result.severity.value }}">{{ result.severity.value | upper }}</span>
+                    <span class="badge badge-category">{{ result.error_category.value | replace('_', ' ') | title }}</span>
+                </p>
+                <div class="confidence">
+                    <span>Confidence:</span>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: {{ (result.confidence_score * 100) | int }}%;"></div>
+                    </div>
+                    <span>{{ (result.confidence_score * 100) | int }}%</span>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Root Cause Analysis</h2>
+                <h3>{{ result.root_cause.summary }}</h3>
+                <p>{{ result.root_cause.detailed_explanation }}</p>
+
+                {% if result.root_cause.evidence %}
+                <h4>Supporting Evidence</h4>
+                {% for evidence in result.root_cause.evidence %}
+                <div class="evidence">{{ evidence }}</div>
+                {% endfor %}
+                {% endif %}
+            </div>
+
+            {% if result.affected_components %}
+            <div class="section">
+                <h2>Affected Components</h2>
+                <ul>
+                {% for component in result.affected_components %}
+                    <li>{{ component }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="section">
+                <h2>Recommended Remediations</h2>
+                {% for remediation in result.remediations | sort(attribute='priority') %}
+                <div class="remediation priority-{{ remediation.priority }}">
+                    <div>
+                        <span class="priority-badge priority-badge-{{ remediation.priority }}">{{ remediation.priority }}</span>
+                        <strong>{{ remediation.action }}</strong>
+                        <span class="complexity">({{ remediation.complexity }})</span>
+                    </div>
+                    {% if remediation.code_example %}
+                    <pre>{{ remediation.code_example }}</pre>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if result.prevention_suggestions %}
+            <div class="section">
+                <h2>Prevention Suggestions</h2>
+                <ul>
+                {% for suggestion in result.prevention_suggestions %}
+                    <li>{{ suggestion }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="section">
+                <h2>Flow Run Details</h2>
+                <table class="meta-table">
+                    <tr>
+                        <td>Flow Run ID</td>
+                        <td><code>{{ context.flow_run.id }}</code></td>
+                    </tr>
+                    <tr>
+                        <td>Deployment</td>
+                        <td>{{ context.flow_run.deployment_name or 'N/A (ad-hoc)' }}</td>
+                    </tr>
+                    <tr>
+                        <td>State</td>
+                        <td>{{ context.flow_run.state }}</td>
+                    </tr>
+                    <tr>
+                        <td>Duration</td>
+                        <td>{{ '%.2f' | format(context.flow_run.total_run_time) if context.flow_run.total_run_time else 'N/A' }} seconds</td>
+                    </tr>
+                    <tr>
+                        <td>Tags</td>
+                        <td>{{ context.flow_run.tags | join(', ') if context.flow_run.tags else 'None' }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            {% if result.analysis_notes %}
+            <div class="section">
+                <h2>Analysis Notes</h2>
+                <p>{{ result.analysis_notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p>
+                Generated by <strong>Prefect Doctor</strong> |
+                <a href="https://github.com/chrismannina/prefect-doctor">Documentation</a>
+            </p>
+            {% if result.similar_issues_keywords %}
+            <p>Search keywords: {{ result.similar_issues_keywords | join(', ') }}</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

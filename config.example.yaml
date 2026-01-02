@@ -1,0 +1,103 @@
+# Prefect Doctor Configuration
+# Copy this file to config.yaml and customize for your environment
+
+# =============================================================================
+# Provider Selection
+# =============================================================================
+
+# LLM provider: openai or azure_openai
+llm_provider: openai
+
+# Email provider: smtp or sendgrid
+email_provider: smtp
+
+# =============================================================================
+# Default Recipients
+# =============================================================================
+
+# Email addresses to receive analysis reports
+default_recipients:
+  - oncall@company.com
+  # - devops@company.com
+  # - team-lead@company.com
+
+# =============================================================================
+# Analysis Settings
+# =============================================================================
+
+# Include source code in the analysis context (if retrievable)
+include_source_code: true
+
+# Compare with the most recent successful run of the same deployment
+include_successful_comparison: true
+
+# Maximum number of log lines to include in analysis
+max_log_lines: 500
+
+# =============================================================================
+# OpenAI Configuration
+# =============================================================================
+
+openai:
+  # Model to use for analysis
+  model: gpt-4o
+  # Temperature (0-1, lower = more deterministic)
+  temperature: 0.1
+  # Maximum tokens in response
+  max_tokens: 4096
+
+# =============================================================================
+# Azure OpenAI Configuration (uncomment to use)
+# =============================================================================
+
+# azure_openai:
+#   endpoint: https://your-resource.openai.azure.com/
+#   deployment_name: gpt-4o
+#   api_version: "2024-08-01-preview"
+#   temperature: 0.1
+#   max_tokens: 4096
+
+# =============================================================================
+# SMTP Configuration
+# =============================================================================
+
+smtp:
+  host: smtp.gmail.com
+  port: 587
+  use_tls: true
+  from_address: prefect-doctor@yourdomain.com
+  # username and password should be set via environment variables:
+  # SMTP_USERNAME and SMTP_PASSWORD
+
+# =============================================================================
+# SendGrid Configuration (uncomment to use)
+# =============================================================================
+
+# sendgrid:
+#   from_address: prefect-doctor@yourdomain.com
+#   # API key should be set via SENDGRID_API_KEY environment variable
+
+# =============================================================================
+# Prefect Configuration
+# =============================================================================
+
+prefect:
+  # API URL (optional, uses PREFECT_API_URL env var if not set)
+  # For self-hosted: http://localhost:4200/api
+  # For Cloud: https://api.prefect.cloud/api/accounts/.../workspaces/...
+  # api_url: null
+
+  # API key for Prefect Cloud (set via PREFECT_API_KEY env var)
+  # api_key: null
+
+# =============================================================================
+# Webhook Server Configuration (for future use)
+# =============================================================================
+
+webhook:
+  host: "0.0.0.0"
+  port: 8000
+  # Secret for validating webhook signatures (set via WEBHOOK_SECRET env var)
+  # secret: null
+  allowed_origins:
+    - "*"
